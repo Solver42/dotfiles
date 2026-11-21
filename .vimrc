@@ -3,6 +3,8 @@ let g:did_load_syntax = 1
 set ttyfast
 set lazyredraw
 set nofoldenable
+set foldcolumn=0
+set diffopt+=foldcolumn:0
 
 let mapleader = " "
 
@@ -111,6 +113,21 @@ highlight   MatchParen      ctermfg = 16    ctermbg = 46
 highlight   GitGutterAdd    ctermfg = 46    ctermbg = NONE
 highlight   GitGutterChange ctermfg = 226   ctermbg = NONE
 highlight   GitGutterDelete ctermfg = 9     ctermbg = NONE
+
+" DIFF
+highlight   DiffAdd         ctermfg=46      ctermbg=22   cterm=NONE
+highlight   DiffChange      ctermfg=226     ctermbg=NONE cterm=NONE
+highlight   DiffDelete      ctermfg=9       ctermbg=NONE cterm=NONE
+highlight   DiffText        ctermfg=16      ctermbg=28   cterm=NONE
+
+" DIFF SYNTAX
+highlight   diffAdded       ctermfg=46      ctermbg=NONE cterm=NONE
+highlight   diffChanged     ctermfg=226     ctermbg=NONE cterm=NONE
+highlight   diffRemoved     ctermfg=9       ctermbg=NONE cterm=NONE
+
+highlight   DiffTextAdd     ctermfg=46      ctermbg=22   cterm=NONE
+highlight   DiffTextDelete  ctermfg=46      ctermbg=52   cterm=NONE
+highlight   DiffLine        ctermfg=39      ctermbg=NONE cterm=NONE
 
 set pumborder=custom:─;│;─;│;┌;┐;┘;└
 
