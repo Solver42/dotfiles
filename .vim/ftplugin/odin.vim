@@ -2,14 +2,6 @@
 nnoremap <buffer> <C-k> :call ToggleComment('//')<CR>
 vnoremap <buffer> <C-k> :call ToggleComment('//')<CR>
 
-" Tab settings
-setlocal tabstop=4
-setlocal shiftwidth=4
-setlocal noexpandtab
-setlocal smarttab
-setlocal autoindent
-setlocal smartindent
-
 highlight OdinBuildError   ctermfg=9  ctermbg=NONE
 highlight OdinBuildSuccess ctermfg=46 ctermbg=NONE
 
@@ -449,10 +441,16 @@ function! s:AlignBodyEquals(lines)
     return l:new
 endfunction
 
+" Expand tabs in leading whitespace to spaces (one shiftwidth per tab).
+function! s:SpacesForIndent(str)
+    let l:ind = matchstr(a:str, '^\s*')
+    return substitute(l:ind, "\t", repeat(' ', shiftwidth(0)), 'g') . strpart(a:str, len(l:ind))
+endfunction
+
 function! s:ExpandSingleLine(lnum)
     let l:line  = getline(a:lnum)
     let l:parts = s:SplitOnOuterBraces(l:line)
-    let l:pre    = l:parts[0]
+    let l:pre    = s:SpacesForIndent(l:parts[0])
     let l:inside = l:parts[1]
     let l:post   = l:parts[2]
     let l:ind    = matchstr(l:pre, '^\s*')
@@ -467,7 +465,7 @@ function! s:ExpandSingleLine(lnum)
         let l:prev = trim(getline(l:above))
         if l:prev =~# '\(||\|&&\|,\)\s*$'
             let l:cf_check = l:prev
-            let l:ind      = matchstr(getline(l:above), '^\s*')
+            let l:ind      = matchstr(s:SpacesForIndent(getline(l:above)), '^\s*')
             let l:above   -= 1
         else
             break
@@ -485,7 +483,7 @@ function! s:ExpandSingleLine(lnum)
     for l:item in l:items
         let l:item = trim(substitute(l:item, '[,;]\s*$', '', ''))
         if l:item ==# '' | continue | endif
-        call add(l:body, l:ind . "\t" . l:item . (l:cf ? '' : ','))
+        call add(l:body, l:ind . repeat(' ', shiftwidth(0)) . l:item . (l:cf ? '' : ','))
     endfor
 
     " Align body on colon for non-CF blocks (struct fields etc.)
@@ -516,7 +514,7 @@ function! s:CollapseBlock(open_ln, close_ln)
         endif
     endfor
 
-    let l:hdr = matchstr(l:lines[0], '^.\{-}\ze\s*{\s*$')
+    let l:hdr = s:SpacesForIndent(matchstr(l:lines[0], '^.\{-}\ze\s*{\s*$'))
     " If the opener line is a continuation of a multi-line condition,
     " walk up while the line ABOVE ends with a continuation operator
     " (||, &&, ,) — that means the current line is mid-expression.
